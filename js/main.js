@@ -1,4 +1,4 @@
-import {CAST,INITIAL_FIGHTERS} from './config.js';import {Arena} from './arena.js';import {CombatEngine} from './combat-engine.js';import {renderArena} from './renderer.js';import {BattleUI} from './ui.js';
+import {CAST,INITIAL_FIGHTERS} from './config.js?v=20261130b';import {Arena} from './arena.js?v=20261130b';import {CombatEngine} from './combat-engine.js?v=20261130b';import {renderArena} from './renderer.js?v=20261130b';import {BattleUI} from './ui.js?v=20261130b';
 const $=id=>document.getElementById(id),canvas=$('field'),arena=new Arena(canvas),ui=new BattleUI(),engine=new CombatEngine(arena,msg=>ui.log(msg));let chosen=new Set(INITIAL_FIGHTERS),running=false,raf=0,last=0,lastStats=0;
 function draw(dt=0){renderArena(arena,engine.units,engine.effects,dt)}function update(){ui.update(engine)}function pause(){running=false;cancelAnimationFrame(raf);$('pause').textContent='▶ RESUME'}
 function renderRoster(){ui.renderRoster(chosen,(id,checked)=>{if(checked)chosen.add(id);else chosen.delete(id);renderRoster();reset()})}
