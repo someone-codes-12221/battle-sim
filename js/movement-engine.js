@@ -1,4 +1,4 @@
-import {ARENA_PADDING} from './config.js';
+import {ARENA_PADDING} from './config.js?v=20261130b';
 // Each body receives its own random heading once. This module never reads another fighter's position.
 export function launchBody(unit,arena,angle=Math.random()*Math.PI*2){const speed=unit.baseSpeed*(.88+Math.random()*.24);unit.vx=Math.cos(angle)*speed;unit.vy=Math.sin(angle)*speed;unit.angle=angle}
 export function updateIndependentMotion(units,arena,dt){const pad=ARENA_PADDING;for(const u of units){if(!u.alive)continue;u.phase+=dt;u.trail.push({x:u.x,y:u.y});if(u.trail.length>13)u.trail.shift();u.x+=u.vx*dt;u.y+=u.vy*dt;
