@@ -1,17 +1,10 @@
-import {CAST,INITIAL_FIGHTERS} from './config.js';
-import {Arena} from './arena.js';
-import {CharacterEngine} from './character-engine.js';
-import {renderArena} from './renderer.js';
-import {BattleUI} from './ui.js';
-const $=id=>document.getElementById(id),canvas=$('field'),arena=new Arena(canvas),ui=new BattleUI();
-const engine=new CharacterEngine(arena,msg=>ui.log(msg));
-let chosen=new Set(INITIAL_FIGHTERS),running=false,raf=0,last=0;
-function draw(){renderArena(arena,engine.units,engine.effects)}
-function update(){ui.update(engine)}
-function pause(){running=false;cancelAnimationFrame(raf)}
-function renderRoster(){ui.renderRoster(chosen,(id,checked)=>{checked?chosen.add(id):chosen.delete(id);renderRoster();reset()})}
-function reset(){pause();engine.reset([...chosen]);ui.log('Fighters enter the Blacksite.');update();draw();$('overlay').textContent=chosen.size>=2?'READY TO FIGHT':'SELECT AT LEAST TWO FIGHTERS';$('overlay').classList.remove('hidden');ui.setStatus('SYSTEM IDLE<br>AWAITING FIGHTERS','○ STANDBY')}
-function finish(){pause();const win=engine.units.find(u=>u.alive);ui.setStatus((win?CAST[win.id].name+' WINS':'DOUBLE KNOCKOUT')+'<br>FIGHT COMPLETE','■ MATCH ENDED');ui.log(win?CAST[win.id].name+' is the last fighter standing.':'Nobody survived the match.');$('overlay').textContent=win?win.name+' WINS':'DOUBLE KNOCKOUT';$('overlay').classList.remove('hidden');update()}
-function start(){if(chosen.size<2)return;if(engine.units.length!==chosen.size)reset();running=true;last=0;$('overlay').classList.add('hidden');ui.setStatus('SIMULATION LIVE<br>ALL FIGHTERS ENGAGED','● COMBAT ACTIVE');raf=requestAnimationFrame(loop)}
-function loop(t){if(!running)return;const dt=Math.min((t-last||16)/1000,.035)*Number($('speed').value);last=t;engine.step(dt);draw();if(engine.frame%5===0)update();if(engine.units.filter(u=>u.alive).length<=1){finish();return}raf=requestAnimationFrame(loop)}
-$('start').onclick=()=>running?pause():start();$('reset').onclick=reset;$('step').onclick=()=>{if(!running&&engine.units.filter(u=>u.alive).length>1){engine.step(.08);draw();update();$('overlay').classList.add('hidden')}};window.addEventListener('resize',()=>{arena.resize();reset()});renderRoster();arena.resize();reset();
+import {CAST,INITIAL_FIGHTERS} from './config.js';import {Arena} from './arena.js';import {CombatEngine} from './combat-engine.js';import {renderArena} from './renderer.js';import {BattleUI} from './ui.js';
+const $=id=>document.getElementById(id),canvas=$('field'),arena=new Arena(canvas),ui=new BattleUI(),engine=new CombatEngine(arena,msg=>ui.log(msg));let chosen=new Set(INITIAL_FIGHTERS),running=false,raf=0,last=0,lastStats=0;
+function draw(dt=0){renderArena(arena,engine.units,engine.effects,dt)}function update(){ui.update(engine)}function pause(){running=false;cancelAnimationFrame(raf);$('pause').textContent='▶ RESUME'}
+function renderRoster(){ui.renderRoster(chosen,(id,checked)=>{if(checked)chosen.add(id);else chosen.delete(id);renderRoster();reset()})}
+function adjustCount(){const count=Number($('count').value),ids=[...chosen];while(ids.length>count)ids.pop();for(let id=0;ids.length<count&&id<CAST.length;id++)if(!ids.includes(id))ids.push(id);chosen=new Set(ids);renderRoster();reset()}
+function reset(){pause();engine.reset([...chosen]);ui.log('Fighters scatter into the Blacksite. Independent trajectories initialized.');update();draw();$('overlay').textContent=chosen.size>=2?'READY · '+chosen.size+' FIGHTERS':'SELECT AT LEAST TWO FIGHTERS';$('overlay').classList.remove('hidden');ui.setStatus('SYSTEM IDLE<br>AWAITING FIGHTERS','○ STANDBY')}
+function finish(){pause();const win=engine.winner;ui.setStatus((win?CAST[win.id].name+' WINS':'NO SURVIVOR')+'<br>FIGHT COMPLETE','■ MATCH ENDED');ui.log(win?CAST[win.id].name+' is the last body moving.':'The arena ends in a double knockout.');$('overlay').textContent=win?CAST[win.id].name+' WINS':'NO SURVIVOR';$('overlay').classList.remove('hidden');update()}
+function start(){if(chosen.size<2)return;if(engine.units.length!==chosen.size)reset();running=true;last=0;$('overlay').classList.add('hidden');$('pause').textContent='Ⅱ PAUSE';ui.setStatus('SIMULATION LIVE<br>FREE MOTION ONLY','● COLLISION ACTIVE');raf=requestAnimationFrame(loop)}
+function loop(t){if(!running)return;const raw=last?(t-last)/1000:1/60,dt=Math.min(raw,.035)*Number($('speed').value);last=t;engine.step(dt);draw(dt);if(t-lastStats>90){update();lastStats=t}if(engine.units.filter(u=>u.alive).length<=1){finish();return}raf=requestAnimationFrame(loop)}
+$('start').onclick=()=>running?pause():start();$('pause').onclick=()=>running?pause():start();$('reset').onclick=reset;$('step').onclick=()=>{if(!running&&engine.units.filter(u=>u.alive).length>1){engine.step(.016);draw(.016);update();$('overlay').classList.add('hidden')}};$('count').onchange=adjustCount;$('all').onclick=()=>{chosen=new Set(CAST.map((_,i)=>i));$('count').value=12;renderRoster();reset()};window.addEventListener('resize',()=>{arena.resize();reset()});renderRoster();arena.resize();reset();
