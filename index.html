@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09080d"><title>NOCTURNE — Collision Arena</title><link rel="stylesheet" href="./css/styles.css?v=20261130d"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09080d"><title>NOCTURNE — Collision Arena</title><link rel="stylesheet" href="./css/styles.css?v=20261130e"></head>
 <body><div class="app" id="app">
 <header class="top"><div><div class="kicker">AUTONOMOUS COLLISION COMBAT · VOL. 002</div><div class="brand">NOCTURNE <span>/</span> COLLISION ARENA</div></div><div class="top-right" id="state">SYSTEM IDLE<br>AWAITING FIGHTERS</div></header>
 <div class="layout"><main class="panel arena-panel"><div class="arena-head"><span>◈ THE BLACKSITE</span><b id="live">○ STANDBY</b></div><div id="hp-top" class="hp-rail"></div><div class="wrap"><canvas id="field" aria-label="Autonomous collision battle arena"></canvas><div id="overlay" class="overlay">CHOOSE YOUR FIGHTERS</div></div><div id="hp-bottom" class="hp-rail"></div>
@@ -11,5 +11,5 @@
 <div class="footer">NOCTURNE ARENA · NO HUNTING. ONLY IMPACT.</div></div><script>
 window.addEventListener('error',e=>{const o=document.getElementById('overlay');if(o){o.classList.remove('hidden');o.textContent='STARTUP ERROR · '+(e.message||'Unknown error')}});
 window.addEventListener('unhandledrejection',e=>{const o=document.getElementById('overlay');if(o){o.classList.remove('hidden');o.textContent='MODULE ERROR · '+(e.reason?.message||String(e.reason||'Unknown error'))}});
-import('./js/main.js?v=20261130d').catch(e=>{const o=document.getElementById('overlay');if(o){o.classList.remove('hidden');o.textContent='APP FAILED TO LOAD · '+(e?.message||String(e))}});
+import('./js/main.js?v=20261130e').catch(e=>{const o=document.getElementById('overlay');if(o){o.classList.remove('hidden');o.textContent='APP FAILED TO LOAD · '+(e?.message||String(e))}});
 </script></body></html>
