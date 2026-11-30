@@ -11,3 +11,38 @@ select{background:#19151e;border:1px solid #463a49;color:#eee;padding:8px;font:i
 .feed{display:grid;gap:7px;max-height:170px;overflow:auto}.event{font-size:9px;color:#a69baa;border-left:2px solid #674052;padding:2px 0 2px 8px}.help{font-size:9px;color:#81778a;line-height:1.7;margin:9px 2px 0}.footer{color:#524956;font-size:8px;letter-spacing:.18em;text-align:center;margin-top:13px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.roster-section,.feed-section{grid-column:span 1}}
 @media(max-width:580px){.app{padding:10px}.wrap{aspect-ratio:1.05;min-height:280px}.side{grid-template-columns:1fr 1fr}.roster-section,.feed-section{grid-column:span 2}.section{padding:10px}.speed{width:100%;margin:2px 0}.top-right{font-size:8px}.sub-controls{gap:10px}.btn{padding:9px 10px}}
+/* Pre-fight setup and full-screen battle mode */
+#app{min-height:100vh}
+.hp-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:8px 0}
+.hp-card{min-width:0;padding:6px 8px;background:#0b0910;border:1px solid #352938}
+.hp-card.knocked{opacity:.38;filter:grayscale(1)}
+.hp-head{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-bottom:5px;font-size:9px}
+.hp-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8dce9}
+.hp-head span{color:#a99aaa;white-space:nowrap;font-size:8px}
+.hp-track{height:5px;background:#302633;overflow:hidden}
+.hp-track i{display:block;height:100%;transition:width .12s linear;box-shadow:0 0 9px currentColor}
+.count-control{display:flex;align-items:center;gap:10px}
+.count-control input{width:min(230px,45vw);accent-color:#d84d70;padding:0}
+.count-control b{min-width:22px;color:#f0dce8;font-size:13px}
+.confirm-btn{min-width:190px}
+#exit{display:none}
+.app.battle-mode{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;max-width:none;margin:0;padding:10px 14px;background:#08070c;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.battle-mode .top,.battle-mode .footer,.battle-mode .side,.battle-mode .help,.battle-mode .sub-controls,.battle-mode .speed,.battle-mode #confirm{display:none!important}
+.battle-mode .layout{display:block;min-height:0;height:100%}
+.battle-mode .arena-panel{height:100%;padding:8px 12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:5px}
+.battle-mode .arena-head{padding:2px 4px 4px}
+.battle-mode .wrap{width:100%;height:100%;min-height:0;aspect-ratio:auto}
+.battle-mode .controls{padding:4px 0 0;justify-content:center}
+.battle-mode #exit{display:inline-block}
+.battle-mode .hp-rail{padding:4px 0;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.battle-mode .hp-card{padding:5px 7px}
+.battle-mode .hp-head{font-size:9px}
+.battle-mode .btn{padding:8px 12px}
+@media(max-width:650px){
+ .hp-rail,.battle-mode .hp-rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .hp-card{padding:4px 5px}
+ .hp-head{font-size:8px}
+ .battle-mode .arena-panel{padding:5px;grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ .battle-mode .controls{gap:5px}
+ .battle-mode .btn{font-size:9px;padding:8px}
+}
