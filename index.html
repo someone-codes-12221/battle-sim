@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09080d">
+<title>NOCTURNE — Territory Wars</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+:root{--bg:#09080d;--panel:#111018;--line:#292431;--muted:#797281;--ink:#ede8ef;--red:#e44766;--violet:#a98bdf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#251626 0,#0c0a11 48%,#08070b 100%);color:var(--ink);font:13px 'DM Mono',monospace;min-height:100vh}
+.app{max-width:1400px;margin:auto;padding:17px}.top{display:flex;align-items:end;justify-content:space-between;margin-bottom:15px;gap:12px}.brand{font:900 clamp(27px,4vw,43px)/.9 'Barlow Condensed',sans-serif;letter-spacing:.08em}.brand span{color:var(--red)}.kicker{font-size:9px;letter-spacing:.27em;color:#a18d9f;margin-bottom:7px}.top-right{font-size:10px;letter-spacing:.15em;color:#a99eae;text-align:right}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:13px;align-items:start}.panel{background:linear-gradient(150deg,#15121b,#0e0d14);border:1px solid var(--line);box-shadow:0 14px 45px #0006}.arena-panel{padding:11px}.arena-head{display:flex;justify-content:space-between;padding:2px 2px 10px;font-size:10px;letter-spacing:.18em;color:#b8aebd}.arena-head b{color:#d86b82}.wrap{position:relative;width:100%;aspect-ratio:1.48;background:#09080e;overflow:hidden;border:1px solid #322535}canvas{width:100%;height:100%;display:block;touch-action:manipulation}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08060ca8;backdrop-filter:blur(3px);font:800 20px 'Barlow Condensed',sans-serif;letter-spacing:.2em;color:#e9dce9;pointer-events:none}.overlay.hidden{display:none}
+.controls{display:flex;gap:7px;flex-wrap:wrap;padding-top:10px}.btn{border:1px solid #423744;color:#e9e2eb;background:#1b1721;padding:9px 13px;font:700 11px 'DM Mono',monospace;cursor:pointer}.btn:hover{border-color:#c65d78;background:#261923}.btn.primary{background:#8f304e;border-color:#a74260}.btn:active{transform:scale(.97)}.speed{margin-left:auto;display:flex;align-items:center;gap:7px;color:#968b9c;font-size:9px}select{background:#19151e;border:1px solid #463a49;color:#eee;padding:8px;font:inherit}
+.side{display:grid;gap:11px}.section{padding:13px}.title{font:800 14px 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:#d1c5d4;margin:0 0 11px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#0a0910;border:1px solid #28212e;padding:9px}.stat small{display:block;color:#817789;font-size:8px;letter-spacing:.12em}.stat strong{font:800 25px 'Barlow Condensed',sans-serif}.roster{display:grid;gap:6px}.fighter{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:7px 6px;border:1px solid transparent;cursor:pointer}.fighter:hover{background:#1b1620}.fighter input{accent-color:#c04b6a}.fighter.selected{border-color:#473242;background:#1b1520}.swatch{width:9px;height:26px;box-shadow:0 0 12px currentColor}.fighter b{display:block;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em}.fighter small{display:block;font-size:8px;color:#827788;margin-top:2px}.tag{font-size:8px;color:#bb91a2}.feed{display:grid;gap:7px;max-height:130px;overflow:auto}.event{font-size:9px;color:#a69baa;border-left:2px solid #674052;padding:2px 0 2px 8px}.event em{font-style:normal;color:#e46c88}.help{font-size:9px;color:#81778a;line-height:1.7;margin:9px 2px 0}.footer{color:#524956;font-size:8px;letter-spacing:.18em;text-align:center;margin-top:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.roster-section,.feed-section{grid-column:span 1}}
+@media(max-width:560px){.app{padding:10px}.wrap{aspect-ratio:1.05;min-height:280px}.side{grid-template-columns:1fr 1fr}.roster-section,.feed-section{grid-column:span 2}.section{padding:10px}.speed{width:100%;margin:2px 0}.top-right{font-size:8px}}
+</style>
+</head>
+<body><div class="app">
+<header class="top"><div><div class="kicker">A SIMULATION OF CONQUEST · VOL. 001</div><div class="brand">NOCTURNE <span> / </span>WARS</div></div><div class="top-right" id="state">SYSTEM IDLE<br>AWAITING COMBATANTS</div></header>
+<div class="layout">
+<main class="panel arena-panel"><div class="arena-head"><span>▧ THE CONCRETE GARDEN</span><b id="live">○ STANDBY</b></div><div class="wrap"><canvas id="field"></canvas><div id="overlay" class="overlay">CHOOSE YOUR SIDES</div></div>
+<div class="controls"><button class="btn primary" id="start">▶ INITIATE</button><button class="btn" id="reset">↻ RESEED</button><button class="btn" id="step">FRAME STEP →</button><label class="speed">TIME DILATION <select id="speed"><option value=".5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label></div><p class="help">SELECT AT LEAST TWO ENTITIES. Each one has its own movement pattern, territory instinct and collision behaviour.</p></main>
+<aside class="side">
+<section class="panel section"><h2 class="title">FIELD READOUT</h2><div class="stats"><div class="stat"><small>FRAME</small><strong id="turn">0000</strong></div><div class="stat"><small>CLAIMED</small><strong id="claimed">0%</strong></div><div class="stat"><small>ALIVE</small><strong id="alive">06</strong></div><div class="stat"><small>FALLEN</small><strong id="fallen">00</strong></div></div></section>
+<section class="panel section"><h2 class="title">DOMINION</h2><div id="leaders" class="roster"></div></section>
+<section class="panel section roster-section"><h2 class="title">CHOOSE COMBATANTS</h2><div id="roster" class="roster"></div></section>
+<section class="panel section feed-section"><h2 class="title">INCIDENT LOG</h2><div id="feed" class="feed"><div class="event">No hostilities recorded.</div></div></section>
+</aside></div><div class="footer">NOCTURNE WARS · EVERY PATCH OF GROUND HAS A PRICE</div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d');
+const cast=[
+{name:'WRAITH',kind:'PHASE DRIFTER',color:'#a78bd8',style:'drift',speed:1.15,reach:1.2,desc:'Loose, wandering arcs'},
+{name:'MOURNER',kind:'THORNED BLOOM',color:'#db5274',style:'bloom',speed:.82,reach:1.5,desc:'Expands in radial pulses'},
+{name:'HOLLOW',kind:'THE SPLITTER',color:'#6b9db8',style:'split',speed:1.02,reach:1,desc:'Breaks into decoys'},
+{name:'GRIM',kind:'STRAIGHT RAZOR',color:'#d29a62',style:'razor',speed:1.34,reach:.85,desc:'Sharp, direct charges'},
+{name:'VESPER',kind:'TWIN SERPENT',color:'#b4ad70',style:'serpent',speed:1.08,reach:1.3,desc:'Two winding trails'},
+{name:'LAMENT',kind:'THE PARASITE',color:'#bd719e',style:'parasite',speed:.91,reach:1.1,desc:'Steals cells from rivals'},
+{name:'CINDER',kind:'ASH WOLF',color:'#c3c1ca',style:'wolf',speed:1.22,reach:1.05,desc:'Erratic hunting paths'},
+{name:'STATIC',kind:'BROKEN ANGEL',color:'#6f80ce',style:'angel',speed:1,reach:1.4,desc:'Orbiting fragments'}
+];
+let chosen=new Set([0,1,2,3]),units=[],cells=[],W=0,H=0,dpr=1,tile=15,cols=0,rows=0,running=false,raf=0,last=0,frameNo=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function renderRoster(){$('roster').innerHTML=cast.map((c,i)=>'<label class="fighter '+(chosen.has(i)?'selected':'')+'"><input type="checkbox" data-id="'+i+'" '+(chosen.has(i)?'checked':'')+'><i class="swatch" style="color:'+c.color+';background:'+c.color+'"></i><span><b>'+c.name+'</b><small>'+c.kind+' · '+c.desc+'</small></span><span class="tag">0'+(i+1)+'</span></label>').join('');$('roster').querySelectorAll('input').forEach(el=>el.onchange=()=>{const id=+el.dataset.id;el.checked?chosen.add(id):chosen.delete(id);renderRoster();reset()})}
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);W=r.width;H=r.height;tile=Math.max(10,Math.min(17,Math.floor(W/58)));makeGrid();draw()}
+function makeGrid(){cols=Math.ceil(W/tile);rows=Math.ceil(H/tile);cells=Array.from({length:cols*rows},(_,k)=>({x:k%cols,y:Math.floor(k/cols),owner:-1}))}
+function newUnit(id,i,n){const c=cast[id],a=i*Math.PI*2/n+rand(-.2,.2),r=Math.min(W,H)*.3,x=W/2+Math.cos(a)*r,y=H/2+Math.sin(a)*r,t=rand(0,Math.PI*2),v=rand(65,115)*c.speed;return{id,x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v,angle:t,hp:100,alive:true,trail:[],phase:rand(0,6),claims:0,kills:0,shield:0,orbit:0}}
+function reset(){pause();frameNo=0;makeGrid();const ids=[...chosen];units=ids.map((id,i)=>newUnit(id,i,ids.length));units.forEach(u=>claim(u,u.x,u.y,3));$('feed').innerHTML='<div class="event">The entities have entered the garden.</div>';update();draw();$('overlay').textContent=ids.length>=2?'READY TO BEGIN':'SELECT AT LEAST TWO ENTITIES';$('overlay').classList.remove('hidden');$('state').innerHTML='SYSTEM IDLE<br>AWAITING COMBATANTS'}
+function claim(u,x,y,r=2){for(let yy=Math.max(0,Math.floor(y/tile-r));yy<=Math.min(rows-1,Math.floor(y/tile+r));yy++)for(let xx=Math.max(0,Math.floor(x/tile-r));xx<=Math.min(cols-1,Math.floor(x/tile+r));xx++){if(Math.hypot((xx+.5)*tile-x,(yy+.5)*tile-y)<r*tile&&cells[yy*cols+xx].owner!==u.id){cells[yy*cols+xx].owner=u.id;u.claims++}}}
+function pause(){running=false;cancelAnimationFrame(raf)}
+function start(){if(units.length<2)reset();if(units.length<2)return;running=true;last=0;$('overlay').classList.add('hidden');$('state').innerHTML='SIMULATION LIVE<br>NO MERCY IN THE GARDEN';$('live').textContent='● HOSTILITIES ACTIVE';raf=requestAnimationFrame(loop)}
+function loop(t){if(!running)return;const dt=Math.min((t-last||16)/1000,.035)*Number($('speed').value);last=t;simulate(dt);draw();if(frameNo%6===0)update();if(units.filter(u=>u.alive).length<=1){pause();const win=units.find(u=>u.alive);$('live').textContent='■ CONFLICT ENDED';$('state').innerHTML=(win?cast[win.id].name+' DOMINATES':'MUTUAL RUIN')+'<br>THE GARDEN FALLS SILENT';log(win?cast[win.id].name+' controls the field.':'No entity survived.');$('overlay').textContent=win?cast[win.id].name+' REMAINS':'MUTUAL RUIN';$('overlay').classList.remove('hidden');update();return}raf=requestAnimationFrame(loop)}
+function simulate(dt){frameNo++;for(const u of units){if(!u.alive)continue;const c=cast[u.id],x0=u.x,y0=u.y;u.phase+=dt*(1.3+c.speed);u.angle=Math.atan2(u.vy,u.vx);
+if(c.style==='drift'){u.vx+=Math.sin(u.phase*1.4)*35*dt;u.vy+=Math.cos(u.phase)*32*dt}
+if(c.style==='bloom'){u.orbit+=dt;if(u.orbit>1.5){u.orbit=0;claim(u,u.x,u.y,4)}}
+if(c.style==='split'){u.vx+=Math.sin(u.phase*2.1)*50*dt;u.vy+=Math.cos(u.phase*1.7)*50*dt}
+if(c.style==='razor'&&Math.random()<dt*.35){const target=nearestEnemy(u);if(target){const a=Math.atan2(target.y-u.y,target.x-u.x);u.vx+=Math.cos(a)*100;u.vy+=Math.sin(a)*100}}
+if(c.style==='serpent'){u.vx+=Math.sin(u.phase*2.2)*45*dt;u.vy+=Math.cos(u.phase*1.8)*45*dt}
+if(c.style==='parasite'&&Math.random()<dt*1.5){const target=nearestEnemy(u);if(target&&Math.hypot(target.x-u.x,target.y-u.y)<90)claim(u,target.x,target.y,1)}
+if(c.style==='wolf'){u.vx+=Math.sin(u.phase*3)*65*dt;u.vy+=Math.cos(u.phase*2.6)*65*dt}
+if(c.style==='angel'){u.orbit+=dt;u.vx+=Math.cos(u.phase*2)*30*dt;u.vy+=Math.sin(u.phase*2)*30*dt}
+u.x+=u.vx*dt;u.y+=u.vy*dt;const pad=tile*2;if(u.x<pad){u.x=pad;u.vx=Math.abs(u.vx)}if(u.x>W-pad){u.x=W-pad;u.vx=-Math.abs(u.vx)}if(u.y<pad){u.y=pad;u.vy=Math.abs(u.vy)}if(u.y>H-pad){u.y=H-pad;u.vy=-Math.abs(u.vy)}
+const v=Math.hypot(u.vx,u.vy)||1,max=150*c.speed;if(v>max){u.vx=u.vx/v*max;u.vy=u.vy/v*max}claimLine(u,x0,y0,u.x,u.y,c.reach);u.trail.push({x:u.x,y:u.y});if(u.trail.length>65)u.trail.shift()}
+for(let i=0;i<units.length;i++)for(let j=i+1;j<units.length;j++){const a=units[i],b=units[j];if(!a.alive||!b.alive)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<tile*2.1){const nx=dx/d,ny=dy/d;a.vx-=nx*24;b.vx+=nx*24;a.vy-=ny*24;b.vy+=ny*24;if(Math.random()<dt*.75){const da=rand(4,10)*(cast[a.id].style==='razor'?1.6:1),db=rand(4,10)*(cast[b.id].style==='razor'?1.6:1);a.hp-=db;b.hp-=da;if(a.hp<=0){a.alive=false;b.kills++;log(cast[b.id].name+' erased '+cast[a.id].name)}if(b.hp<=0){b.alive=false;a.kills++;log(cast[a.id].name+' erased '+cast[b.id].name)}}}}
+}
+function nearestEnemy(u){let best=null,bd=Infinity;for(const v of units)if(v!==u&&v.alive){const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;best=v}}return best}
+function claimLine(u,x1,y1,x2,y2,r){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/(tile*.4)));for(let i=0;i<=n;i++){const t=i/n;claim(u,x1+(x2-x1)*t,y1+(y2-y1)*t,r)}}
+function draw(){if(!W||!H)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#09080e';ctx.fillRect(0,0,W,H);
+const g=ctx.createRadialGradient(W*.5,H*.5,8,W*.5,H*.5,Math.max(W,H)*.7);g.addColorStop(0,'#211423');g.addColorStop(1,'#09080e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// crisp square territories with thin dark seams
+for(const cell of cells){const x=cell.x*tile,y=cell.y*tile;if(cell.owner<0){ctx.fillStyle=((cell.x+cell.y)%2)?'#15121b':'#18141e';ctx.fillRect(x,y,tile,tile)}else{const color=cast[cell.owner].color;ctx.globalAlpha=.24;ctx.fillStyle=color;ctx.fillRect(x+.6,y+.6,tile-1.2,tile-1.2);ctx.globalAlpha=1}}
+ctx.strokeStyle='#302636';ctx.lineWidth=.65;ctx.beginPath();for(let x=0;x<=cols;x++){ctx.moveTo(x*tile,0);ctx.lineTo(x*tile,rows*tile)}for(let y=0;y<=rows;y++){ctx.moveTo(0,y*tile);ctx.lineTo(cols*tile,y*tile)}ctx.stroke();
+for(const u of units){if(u.trail.length<2)continue;ctx.beginPath();u.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=cast[u.id].color;ctx.globalAlpha=.52;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
+for(const u of units)if(u.alive)drawEntity(u);
+}
+function drawEntity(u){const c=cast[u.id],x=u.x,y=u.y,a=u.angle,p=u.phase;ctx.save();ctx.translate(x,y);
+function limb(angle,len,bend=0,width=3){ctx.beginPath();ctx.moveTo(Math.cos(angle)*7,Math.sin(angle)*7);const mx=Math.cos(angle+bend)*len*.6,my=Math.sin(angle+bend)*len*.6;ctx.quadraticCurveTo(mx,my,Math.cos(angle)*len,Math.sin(angle)*len);ctx.strokeStyle=c.color;ctx.lineWidth=width;ctx.lineCap='round';ctx.shadowColor=c.color;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(Math.cos(angle)*len,Math.sin(angle)*len,2.4,0,Math.PI*2);ctx.fillStyle=c.color;ctx.fill()}
+if(c.style==='drift'){for(let i=0;i<6;i++)limb(i*Math.PI/3+p*.3,29+Math.sin(p+i)*8,Math.sin(p*1.2+i)*.45,3.5)}
+if(c.style==='bloom'){for(let i=0;i<10;i++)limb(i*Math.PI/5+p*.12,31+Math.sin(p*2+i)*4,Math.sin(p+i)*.12,4.3)}
+if(c.style==='split'){for(let i=0;i<4;i++){limb(i*Math.PI/2+p*.4,30,Math.sin(p*2+i)*.4,3);const ox=Math.cos(i*Math.PI/2+p)*22,oy=Math.sin(i*Math.PI/2+p)*22;ctx.beginPath();ctx.arc(ox,oy,5,0,Math.PI*2);ctx.fillStyle=c.color;ctx.fill()}}
+if(c.style==='razor'){for(let i=-2;i<=2;i++){const ang=i*.42;ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(40,Math.sin(ang+p*.3)*8+i*5);ctx.lineTo(27,Math.sin(ang+p*.3)*8+i*5+3);ctx.closePath();ctx.fillStyle=c.color;ctx.fill()}}
+if(c.style==='serpent'){for(let s of [-1,1]){ctx.beginPath();for(let i=0;i<7;i++){const px=-Math.cos(a)*i*5,py=s*(8+Math.sin(p+i*.7)*8)+Math.sin(p+i*.5)*4;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.strokeStyle=c.color;ctx.lineWidth=5;ctx.lineCap='round';ctx.stroke();limb(s*.55+p*.4,29,Math.sin(p)*.5,3)}}
+if(c.style==='parasite'){for(let i=0;i<8;i++)limb(i*Math.PI/4+p*.2,25+Math.sin(p*1.4+i)*10,.6,3);ctx.beginPath();ctx.arc(0,0,21+Math.sin(p*3)*3,0,Math.PI*2);ctx.strokeStyle=c.color;ctx.globalAlpha=.35;ctx.stroke();ctx.globalAlpha=1}
+if(c.style==='wolf'){for(let i=0;i<4;i++)limb(i*Math.PI/2+p*.15,31+Math.sin(p*2+i)*7,.35,5);ctx.rotate(a);ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(5,-10);ctx.lineTo(-10,-7);ctx.lineTo(-15,0);ctx.lineTo(-10,7);ctx.lineTo(5,10);ctx.closePath();ctx.fillStyle=c.color;ctx.fill()}
+if(c.style==='angel'){for(let i=0;i<8;i++){const ang=i*Math.PI/4+p*.16;limb(ang,36,.15,2.5);const ox=Math.cos(ang+p)*28,oy=Math.sin(ang+p)*28;ctx.beginPath();ctx.arc(ox,oy,4,0,Math.PI*2);ctx.fillStyle=c.color;ctx.fill()}ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.strokeStyle=c.color;ctx.lineWidth=1;ctx.stroke()}
+ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fillStyle=c.color;ctx.shadowColor=c.color;ctx.shadowBlur=17;ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(-2,-2,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+ctx.fillStyle='#e9e0eb';ctx.font='8px DM Mono';ctx.textAlign='center';ctx.fillText(c.name,x,y-39);ctx.fillStyle='#372833';ctx.fillRect(x-15,y-33,30,3);ctx.fillStyle=c.color;ctx.fillRect(x-15,y-33,30*Math.max(0,u.hp/100),3)}
+function update(){const counts=cast.map(()=>0);cells.forEach(c=>{if(c.owner>=0)counts[c.owner]++});const total=cells.length||1,owned=counts.reduce((a,b)=>a+b,0);$('turn').textContent=String(frameNo).padStart(4,'0');$('claimed').textContent=Math.round(owned/total*100)+'%';$('alive').textContent=String(units.filter(u=>u.alive).length).padStart(2,'0');$('fallen').textContent=String(units.filter(u=>!u.alive).length).padStart(2,'0');$('leaders').innerHTML=units.slice().sort((a,b)=>counts[b.id]-counts[a.id]).map(u=>'<div class="fighter"><i class="swatch" style="color:'+cast[u.id].color+';background:'+cast[u.id].color+'"></i><span><b>'+cast[u.id].name+'</b><small>'+counts[u.id]+' CELLS · '+(u.alive?'ACTIVE':'FALLEN')+'</small></span><span class="tag">'+Math.round(counts[u.id]/total*100)+'%</span></div>').join('')}
+function log(msg){const el=document.createElement('div');el.className='event';el.textContent=msg;$('feed').prepend(el);while($('feed').children.length>9)$('feed').lastChild.remove()}
+$('start').onclick=()=>running?pause():start();$('reset').onclick=reset;$('step').onclick=()=>{if(!running){simulate(.08);draw();update();$('overlay').classList.add('hidden')}};window.addEventListener('resize',()=>{resize();reset()});
+renderRoster();resize();reset();
+})();
+</script></body></html>
