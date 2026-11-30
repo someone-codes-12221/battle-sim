@@ -1,0 +1,14 @@
+import { CAST } from './config.js';
+export function drawEntity(c,u,s){const x=u.x,y=u.y,a=u.angle,p=u.phase;c.save();c.translate(x,y);
+ const limb=(angle,len,bend=0,width=3)=>{c.beginPath();c.moveTo(Math.cos(angle)*7,Math.sin(angle)*7);const mx=Math.cos(angle+bend)*len*.6,my=Math.sin(angle+bend)*len*.6;c.quadraticCurveTo(mx,my,Math.cos(angle)*len,Math.sin(angle)*len);c.strokeStyle=s.color;c.lineWidth=width;c.lineCap='round';c.shadowColor=s.color;c.shadowBlur=8;c.stroke();c.shadowBlur=0;c.beginPath();c.arc(Math.cos(angle)*len,Math.sin(angle)*len,2.4,0,Math.PI*2);c.fillStyle=s.color;c.fill()};
+ if(s.style==='drift')for(let i=0;i<6;i++)limb(i*Math.PI/3+p*.3,29+Math.sin(p+i)*8,Math.sin(p*1.2+i)*.45,3.5);
+ if(s.style==='bloom')for(let i=0;i<10;i++)limb(i*Math.PI/5+p*.12,31+Math.sin(p*2+i)*4,Math.sin(p+i)*.12,4.3);
+ if(s.style==='split')for(let i=0;i<4;i++){limb(i*Math.PI/2+p*.4,30,Math.sin(p*2+i)*.4,3);const ox=Math.cos(i*Math.PI/2+p)*22,oy=Math.sin(i*Math.PI/2+p)*22;c.beginPath();c.arc(ox,oy,5,0,Math.PI*2);c.fillStyle=s.color;c.fill()}
+ if(s.style==='razor'){for(let i=-2;i<=2;i++){const ang=i*.42;c.beginPath();c.moveTo(5,0);c.lineTo(40,Math.sin(ang+p*.3)*8+i*5);c.lineTo(27,Math.sin(ang+p*.3)*8+i*5+3);c.closePath();c.fillStyle=s.color;c.fill()}}
+ if(s.style==='serpent')for(const side of [-1,1]){c.beginPath();for(let i=0;i<7;i++){const px=-Math.cos(a)*i*5,py=side*(8+Math.sin(p+i*.7)*8)+Math.sin(p+i*.5)*4;if(i===0)c.moveTo(px,py);else c.lineTo(px,py)}c.strokeStyle=s.color;c.lineWidth=5;c.lineCap='round';c.stroke();limb(side*.55+p*.4,29,Math.sin(p)*.5,3)}
+ if(s.style==='parasite'){for(let i=0;i<8;i++)limb(i*Math.PI/4+p*.2,25+Math.sin(p*1.4+i)*10,.6,3);c.beginPath();c.arc(0,0,21+Math.sin(p*3)*3,0,Math.PI*2);c.strokeStyle=s.color;c.globalAlpha=.35;c.stroke();c.globalAlpha=1}
+ if(s.style==='wolf'){for(let i=0;i<4;i++)limb(i*Math.PI/2+p*.15,31+Math.sin(p*2+i)*7,.35,5);c.rotate(a);c.beginPath();c.moveTo(15,0);c.lineTo(5,-10);c.lineTo(-10,-7);c.lineTo(-15,0);c.lineTo(-10,7);c.lineTo(5,10);c.closePath();c.fillStyle=s.color;c.fill()}
+ if(s.style==='angel'){for(let i=0;i<8;i++){const ang=i*Math.PI/4+p*.16;limb(ang,36,.15,2.5);const ox=Math.cos(ang+p)*28,oy=Math.sin(ang+p)*28;c.beginPath();c.arc(ox,oy,4,0,Math.PI*2);c.fillStyle=s.color;c.fill()}c.beginPath();c.arc(0,0,22,0,Math.PI*2);c.strokeStyle=s.color;c.lineWidth=1;c.stroke()}
+ c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.fillStyle=s.color;c.shadowColor=s.color;c.shadowBlur=17;c.fill();c.shadowBlur=0;c.beginPath();c.arc(-2,-2,2,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.restore();
+ c.fillStyle='#e9e0eb';c.font='8px DM Mono';c.textAlign='center';c.fillText(s.name,x,y-39);c.fillStyle='#372833';c.fillRect(x-15,y-33,30,3);c.fillStyle=s.color;c.fillRect(x-15,y-33,30*Math.max(0,u.hp/100),3)}
+export function renderArena(arena,units){arena.draw(units,CAST,drawEntity)}
