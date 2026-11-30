@@ -1,4 +1,4 @@
-import {CAST} from './config.js';
+import {CAST} from './config.js?v=20261130b';
 export class BattleUI{
  constructor(){this.$=id=>document.getElementById(id)}
  renderRoster(chosen,onChange){
