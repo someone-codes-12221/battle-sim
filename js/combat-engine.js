@@ -1,7 +1,7 @@
-import {CAST} from './config.js';
-import {launchBody,updateIndependentMotion,capVelocity} from './movement-engine.js';
-import {resolveCollisions} from './collision-engine.js';
-import {passiveAbilityTick,collisionAbility,knockbackScale} from './abilities.js';
+import {CAST} from './config.js?v=20261130b';
+import {launchBody,updateIndependentMotion,capVelocity} from './movement-engine.js?v=20261130b';
+import {resolveCollisions} from './collision-engine.js?v=20261130b';
+import {passiveAbilityTick,collisionAbility,knockbackScale} from './abilities.js?v=20261130b';
 export class CombatEngine{
  constructor(arena,onEvent=()=>{}){this.arena=arena;this.units=[];this.frame=0;this.collisions=0;this.totalDamage=0;this.effects=[];this.onEvent=onEvent;this.winner=null}
  createUnit(id){const s=CAST[id],pad=45,r=s.radius;let x,y;for(let tries=0;tries<90;tries++){x=pad+r+Math.random()*Math.max(1,this.arena.W-2*(pad+r));y=pad+r+Math.random()*Math.max(1,this.arena.H-2*(pad+r));if(!this.units.some(o=>Math.hypot(o.x-x,o.y-y)<o.radius+r+8))break}
